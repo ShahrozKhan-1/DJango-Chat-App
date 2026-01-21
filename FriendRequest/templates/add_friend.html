@@ -1,0 +1,76 @@
+{% extends "main.html" %}
+
+{% load static %}
+
+{% block title %} Find Friends {% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'add_friend.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <div class="page-header bw-header">
+        <div class="page-nav">
+            <a href="{% url 'chat:home' %}" class="back-btn">
+                ← Back
+            </a>
+        </div>
+        <h1>Find Friends</h1>
+        <p class="subtitle">Connect with people around you</p>
+
+        <div class="search-container">
+            <form class="input-group" action="{% url 'FriendRequest:display_friend' %}" method="post">
+                {% csrf_token %}
+                <input type="text" class="form-control search-input" placeholder="Search by username" name="search">
+                <button class="search-btn">Search</button>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="friends-container">
+        <div class="friends-header">
+            <h2>People You May Know</h2>
+        </div>
+
+        <div class="row">
+            {% for user in users %}
+            <div class="col-md-4 col-lg-3">
+                <div class="friend-card">
+                    <!-- <div class="card-header">
+                        <div class="action-dropdown">
+                            <i class="fas fa-ellipsis-v"></i>
+                            <div class="dropdown-menu">
+                                <a href="#"><i class="fas fa-user"></i> View Profile</a>
+                            </div>
+                        </div>
+                    </div> -->
+                    <div class="card-body mt-5">
+                        <div class="avatar-container">
+                            <img src="https://bootdey.com/img/Content/avatar/avatar7.png" alt="Sophia Page"
+                                class="profile-avatar">
+                        </div>
+                        <h3 class="friend-name">{{user.username}}</h3>
+                        <h6 class="text-center">{{user.email}}</h6>
+                    </div>
+                    <div class="card-footer">
+                        <form action="{% url 'FriendRequest:add_friend' user.id %}" method="post">
+                            {% csrf_token %}
+                            <button class="btn-add-friend mb-3"> <i class="fas fa-user-plus"></i> Add Friend </button>
+                        </form>
+
+                        <!-- <button class="btn-message">
+                            <i class="fas fa-comment"></i> Message
+                        </button> -->
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

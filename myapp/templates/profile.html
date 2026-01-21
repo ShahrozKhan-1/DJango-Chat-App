@@ -1,0 +1,283 @@
+{% extends "main.html" %}
+
+{% load static %}
+
+{% block title %} Profile {% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'profile.css' %}"> {% endblock %}
+
+
+{% block content %}
+
+<div class="profile-container">
+    <!-- Profile Header with Picture, Username, and Email -->
+    <div class="profile-header">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80"
+            alt="Profile Picture" class="profile-picture">
+        <div class="profile-info">
+            <h1 id="current-username">JohnDoe89</h1>
+            <p><i class="far fa-envelope"></i> johndoe@example.com</p>
+            <p><i class="far fa-user"></i> Member since: March 2021</p>
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <!-- Password Change Section -->
+        <div class="profile-section">
+            <h2 class="profile-section-title">Change Password</h2>
+
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label for="current-password">Current Password</label>
+                    <input type="password" id="current-password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-password">New Password</label>
+                    <input type="password" id="new-password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm New Password</label>
+                    <input type="password" id="confirm-password" required>
+                </div>
+
+                <div id="password-message" class="message"></div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-key"></i> Update Password
+                </button>
+            </form>
+        </div>
+
+        <!-- Username Change Section -->
+        <div class="profile-section">
+            <h2 class="profile-section-title">Account Settings</h2>
+
+            <div class="form-group">
+                <label>Username</label>
+                <div class="username-container">
+                    <input type="text" id="display-username" value="JohnDoe89" disabled>
+                    <button id="change-username-btn" class="btn btn-outline btn-sm">
+                        <i class="fas fa-edit"></i> Change
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" value="johndoe@example.com" disabled>
+            </div>
+
+            <div id="username-message" class="message success-message">
+                Username updated successfully!
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn btn-outline">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <button class="btn btn-outline" style="margin-left: 10px;">
+                    <i class="fas fa-trash-alt"></i> Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Changing Username -->
+<div class="modal-overlay" id="usernameModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title">Change Username</h2>
+            <button class="close-modal" id="closeModal">&times;</button>
+        </div>
+
+        <form id="usernameForm">
+            <div class="form-group">
+                <label for="new-username">New Username</label>
+                <input type="text" id="new-username" placeholder="Enter new username" required>
+                <p style="font-size: 14px; color: #666; margin-top: 8px;">
+                    Username must be 3-20 characters long and can contain letters, numbers, underscores, and hyphens.
+                </p>
+            </div>
+
+            <div id="modal-message" class="message"></div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelChange">Cancel</button>
+                <button type="submit" class="btn btn-primary">Update Username</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const changeUsernameBtn = document.getElementById('change-username-btn');
+    const usernameModal = document.getElementById('usernameModal');
+    const closeModal = document.getElementById('closeModal');
+    const cancelChange = document.getElementById('cancelChange');
+    const usernameForm = document.getElementById('usernameForm');
+    const newUsernameInput = document.getElementById('new-username');
+    const currentUsernameDisplay = document.getElementById('current-username');
+    const displayUsernameInput = document.getElementById('display-username');
+    const modalMessage = document.getElementById('modal-message');
+    const usernameMessage = document.getElementById('username-message');
+    const passwordForm = document.getElementById('passwordForm');
+    const passwordMessage = document.getElementById('password-message');
+
+    // Open username change modal
+    changeUsernameBtn.addEventListener('click', () => {
+        usernameModal.classList.add('active');
+        newUsernameInput.value = currentUsernameDisplay.textContent;
+        newUsernameInput.focus();
+        modalMessage.style.display = 'none';
+    });
+
+    // Close modal functions
+    const closeUsernameModal = () => {
+        usernameModal.classList.remove('active');
+        modalMessage.style.display = 'none';
+    };
+
+    closeModal.addEventListener('click', closeUsernameModal);
+    cancelChange.addEventListener('click', closeUsernameModal);
+
+    // Close modal when clicking outside
+    usernameModal.addEventListener('click', (e) => {
+        if (e.target === usernameModal) {
+            closeUsernameModal();
+        }
+    });
+
+    // Handle username change form submission
+    usernameForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const newUsername = newUsernameInput.value.trim();
+
+        // Simple validation
+        if (newUsername.length < 3 || newUsername.length > 20) {
+            showModalMessage('Username must be between 3 and 20 characters', 'error');
+            return;
+        }
+
+        if (!/^[a-zA-Z0-9_-]+$/.test(newUsername)) {
+            showModalMessage('Username can only contain letters, numbers, underscores, and hyphens', 'error');
+            return;
+        }
+
+        // Simulate API call with timeout
+        showModalMessage('Updating username...', 'info');
+
+        setTimeout(() => {
+            // Update the username in the UI
+            currentUsernameDisplay.textContent = newUsername;
+            displayUsernameInput.value = newUsername;
+
+            // Show success message
+            showModalMessage('Username updated successfully!', 'success');
+
+            // Close modal after 1.5 seconds
+            setTimeout(() => {
+                closeUsernameModal();
+
+                // Show success message on profile page
+                usernameMessage.textContent = 'Username updated successfully!';
+                usernameMessage.className = 'message success-message';
+                usernameMessage.style.display = 'block';
+
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    usernameMessage.style.display = 'none';
+                }, 5000);
+            }, 1500);
+        }, 1000);
+    });
+
+    // Handle password change form submission
+    passwordForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const currentPassword = document.getElementById('current-password').value;
+        const newPassword = document.getElementById('new-password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        // Simple validation
+        if (currentPassword.length === 0) {
+            showPasswordMessage('Please enter your current password', 'error');
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            showPasswordMessage('New password must be at least 8 characters long', 'error');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showPasswordMessage('New password and confirmation do not match', 'error');
+            return;
+        }
+
+        // Simulate API call
+        showPasswordMessage('Updating password...', 'info');
+
+        setTimeout(() => {
+            // Clear form
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+
+            // Show success message
+            showPasswordMessage('Password updated successfully!', 'success');
+
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                passwordMessage.style.display = 'none';
+            }, 5000);
+        }, 1000);
+    });
+
+    // Helper function to show modal messages
+    function showModalMessage(text, type) {
+        modalMessage.textContent = text;
+        modalMessage.className = 'message';
+
+        if (type === 'error') {
+            modalMessage.classList.add('error-message');
+        } else if (type === 'success') {
+            modalMessage.classList.add('success-message');
+        } else {
+            // Info style
+            modalMessage.style.backgroundColor = '#f0f7ff';
+            modalMessage.style.color = '#0066cc';
+            modalMessage.style.borderLeft = '4px solid #0066cc';
+        }
+
+        modalMessage.style.display = 'block';
+    }
+
+    // Helper function to show password form messages
+    function showPasswordMessage(text, type) {
+        passwordMessage.textContent = text;
+        passwordMessage.className = 'message';
+
+        if (type === 'error') {
+            passwordMessage.classList.add('error-message');
+        } else if (type === 'success') {
+            passwordMessage.classList.add('success-message');
+        } else {
+            // Info style
+            passwordMessage.style.backgroundColor = '#f0f7ff';
+            passwordMessage.style.color = '#0066cc';
+            passwordMessage.style.borderLeft = '4px solid #0066cc';
+        }
+
+        passwordMessage.style.display = 'block';
+    }
+</script>
+
+
+{% endblock %}
